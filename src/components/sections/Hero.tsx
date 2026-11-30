@@ -23,7 +23,7 @@ function OpenBadge() {
     <button
       type="button"
       onClick={() => scrollToId("contact")}
-      aria-label="Open to work, full-time and freelance. Go to contact"
+      aria-label="Open to work, full-time roles. Go to contact"
       style={enterDelay(1.1)}
       className="enter-pop group absolute bottom-8 -left-12 size-24 md:-bottom-8 md:-left-14 md:size-32"
     >
@@ -34,7 +34,7 @@ function OpenBadge() {
         <circle cx="60" cy="60" r="59" fill="var(--color-ink)" />
         <text fill="var(--color-porcelain)" fontSize="9.6" fontFamily="var(--font-geist-mono)" letterSpacing="1.4">
           <textPath href="#open-badge-ring" textLength="282" lengthAdjust="spacing">
-            OPEN TO WORK ✳ FULL-TIME &amp; FREELANCE ✳
+            OPEN TO WORK ✳ FULL-TIME ROLES ✳
           </textPath>
         </text>
       </svg>
@@ -92,9 +92,9 @@ export default function Hero() {
 
             <Fade delay={0.55}>
               <p className="mt-8 max-w-xl text-lg leading-relaxed text-graphite md:text-[1.2rem]">
-                Software Engineer working across the full stack and AI, with nearly 2 years of experience building and scaling
-                SaaS platforms and CRM systems with the MERN stack and Next.js — most recently at <span className="text-ink">Sogofy Biz Tech</span> (
-                {experience.start} – {experience.end}).
+                Software Engineer working across the full stack and AI, with 2+ years of experience building and scaling SaaS
+                platforms and CRM systems with the MERN stack and Next.js — at <span className="text-ink">Sogofy Biz Tech</span> (
+                {experience.start} – {experience.end}), and freelancing since.
               </p>
             </Fade>
 
@@ -111,7 +111,7 @@ export default function Hero() {
                 onClick={() => scrollToId("contact")}
                 className="group ml-1 inline-flex items-center gap-1.5 text-[15px] font-medium text-graphite transition-colors hover:text-ink touch:-my-3 touch:py-3"
               >
-                <span className="link-u">or start a freelance project</span>
+                <span className="link-u">or get in touch</span>
                 <SwapArrow size={14} />
               </button>
             </Fade>

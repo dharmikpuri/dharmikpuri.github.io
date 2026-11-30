@@ -2,13 +2,27 @@
 
 import { useRef } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
-import { experience } from "@/data/portfolio";
+import { ArrowUpRight } from "lucide-react";
+import { experience, freelance } from "@/data/portfolio";
 import DrawLine from "@/components/motion/DrawLine";
 import Reveal from "@/components/motion/Reveal";
 import Scramble from "@/components/motion/Scramble";
 import Tag from "@/components/motion/Tag";
 import SplitWords from "@/components/motion/SplitWords";
 import SystemDiagram from "@/components/SystemDiagram";
+
+/** A point with its figures (2,500+, 80%, 4x) set in white and bold, so a quick scan catches them. */
+function Figures({ text }: { text: string }) {
+  return text.split(/(\d[\d,]*\+?%?x?)/).map((part, i) =>
+    i % 2 ? (
+      <b key={i} className="font-semibold text-porcelain">
+        {part}
+      </b>
+    ) : (
+      part
+    ),
+  );
+}
 
 const details = [
   ["Role", experience.role],
@@ -26,10 +40,54 @@ export default function Experience() {
   return (
     <section id="experience" data-theme="dark" className="bg-night py-12 text-porcelain sm:py-20 md:py-32">
       <div className="shell">
-        <header className="grid gap-8 pb-10 sm:gap-10 sm:pb-12 md:pb-16 lg:grid-cols-12">
+        <Tag className="text-night-muted!">Experience</Tag>
+
+        {/* Now: freelance since leaving Sogofy. Kept compact, above the Sogofy work it follows. */}
+        <Reveal className="mt-8 grid gap-6 rounded-2xl border border-night-line bg-night-2/50 p-6 md:mt-10 md:p-8 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-5">
+            <p className="inline-flex items-center gap-2 font-mono text-xs text-ember">
+              <span aria-hidden className="dot-live" />
+              Now · {freelance.start} – Present
+            </p>
+            <h2 className="mt-4 text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.1] font-semibold tracking-[-0.03em]">{freelance.role}</h2>
+            <p className="mt-2 text-sm text-night-text">
+              {freelance.company} · {freelance.location}
+            </p>
+          </div>
+          <div className="lg:col-span-7 lg:self-center">
+            <ul className="space-y-3">
+              {freelance.points.map((point) => (
+                <li key={point} className="grid grid-cols-[1.25rem_1fr] text-base leading-relaxed text-night-text lg:text-[15px]">
+                  <span aria-hidden className="mt-[0.7em] h-px w-2.5 bg-ember" />
+                  <span>
+                    <Figures text={point} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 font-mono text-[11px] tracking-[0.1em] text-night-muted uppercase">Client sites</p>
+            <ul className="mt-3 flex flex-wrap items-center gap-2">
+              {freelance.sites.map((site) => (
+                <li key={site}>
+                  <a
+                    href={`https://${site}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="chip-night inline-flex items-center gap-1.5 transition-colors hover:border-ember hover:text-porcelain touch:min-h-11"
+                  >
+                    {site}
+                    <ArrowUpRight size={12} aria-hidden />
+                  </a>
+                </li>
+              ))}
+              <li className="font-mono text-[11px] text-night-muted">+ more under NDA</li>
+            </ul>
+          </div>
+        </Reveal>
+
+        <header className="grid gap-8 pt-14 pb-10 sm:gap-10 sm:pb-12 md:pt-20 md:pb-16 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <Tag className="text-night-muted!">Experience</Tag>
-            <h2 className="h-section mt-6">
+            <h2 className="h-section">
               <SplitWords text="Building production SaaS at Sogofy." accent={["production"]} />
             </h2>
           </div>
@@ -82,7 +140,9 @@ export default function Experience() {
                       className="grid grid-cols-[1.25rem_1fr] text-base leading-relaxed text-night-text lg:text-[15px]"
                     >
                       <span aria-hidden className="mt-[0.7em] h-px w-2.5 bg-ember" />
-                      {point}
+                      <span>
+                        <Figures text={point} />
+                      </span>
                     </li>
                   ))}
                 </ul>

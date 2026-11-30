@@ -18,9 +18,9 @@ export const profile = {
   photo: "/images/profile.webp",
   headline: "I build scalable SaaS platforms and modern web applications.",
   summary:
-    "Software Engineer working across the full stack and AI, with nearly 2 years of experience building and scaling SaaS platforms and CRM systems with the MERN stack and Next.js, and AI features built on RAG and LLM APIs. Skilled in backend architecture, API integrations and performance optimization, delivering scalable, production-ready solutions.",
-  availability: "Open to full-time roles and freelance projects.",
-  availabilityShort: "Full-time & freelance",
+    "Software Engineer working across the full stack and AI, with 2+ years of experience building SaaS platforms, CRM systems and RAG-based AI features with the MERN stack and Next.js. Delivered 3 production platforms at Sogofy, including a WhatsApp campaign system for 100+ businesses, and 4+ client websites as a freelancer.",
+  availability: "Open to full-time roles.",
+  availabilityShort: "Full-time roles",
   github: "https://github.com/dharmikpuri",
   linkedin: "https://www.linkedin.com/in/dharmik-puri-goswami-b27272262/",
 };
@@ -37,6 +37,23 @@ export const navItems = [
 export type DiagramNode = { id: string; label: string; sub?: string; col: 0 | 1 | 2; row: 0 | 1; accent?: boolean };
 export type Diagram = { nodes: DiagramNode[]; edges: [string, string][] };
 
+// Since leaving Sogofy: self-employed client work, shown as freelance. The four sites are the ones the user
+// chose to show (stacks checked on the live sites); other client work is under NDA.
+export const freelance = {
+  role: "Freelance Software Engineer",
+  company: "Self-employed",
+  period: "March 2026 – Present",
+  start: "Mar 2026",
+  location: "Remote · India",
+  points: [
+    "Delivered 4+ production websites for small businesses in FMCG distribution, retail, real estate and IT hardware, owning the full cycle directly with each client: requirements, estimates, development, deployment and support.",
+    "Built them with Next.js, React and Astro; deployed on Vercel, GitHub Pages and shared hosting.",
+    "Built CollabDoc, AskMyPDF and Trellis alongside, all live with code on GitHub.",
+  ],
+  /** Client sites the user chose to show; other client work is under NDA. */
+  sites: ["infinitybaytrading.com", "palmvision.in", "jainceramicmart.in", "dhanlaxmiproperty.com"],
+};
+
 export const experience = {
   role: "Software Engineer",
   company: "Sogofy Biz Tech Private Limited",
@@ -50,9 +67,9 @@ export const experience = {
       short: "CRM & WhatsApp automation",
       tags: ["React.js", "Node.js", "PostgreSQL", "Meta WhatsApp API", "Webhooks"],
       points: [
-        "Built CRM modules for WhatsApp campaign automation using React.js, Node.js, and PostgreSQL.",
-        "Integrated Meta WhatsApp Business API for template management, conversation tracking, and bulk messaging workflows.",
-        "Implemented webhook-based real-time message processing for campaign delivery and response tracking.",
+        "Implemented the Meta WhatsApp Business API for bulk messaging and real-time, webhook-based conversation tracking with React.js, Node.js and PostgreSQL, handling 2,500+ messages per campaign cycle.",
+        "Engineered a batching system supporting 1,000+ users per campaign across 100+ businesses, eliminating delivery failures.",
+        "Built the CRM modules and WhatsApp template management behind the campaigns.",
       ],
       diagram: {
         nodes: [
@@ -76,9 +93,9 @@ export const experience = {
       short: "AI hiring & evaluation",
       tags: ["AI transcription", "Evaluation workflows", "PDF generation", "Dashboards"],
       points: [
-        "Implemented AI-powered video-to-transcript processing and automated candidate evaluation workflows.",
-        "Built dynamic PDF generation for candidate profile exports to streamline recruitment workflows.",
-        "Developed full-stack modules for candidate data management and recruiter dashboards.",
+        "Built full-stack modules for 200+ candidate profiles, recruiter dashboards and evaluation workflows.",
+        "Cut backend pipeline execution time from 2 minutes to 30 seconds (4x faster) through performance tuning and query optimization.",
+        "Implemented AI-powered video-to-transcript processing, automated candidate evaluation and dynamic PDF exports of candidate profiles.",
       ],
       diagram: {
         nodes: [
@@ -101,8 +118,8 @@ export const experience = {
       short: "Server management & hosting",
       tags: ["Next.js", "TypeScript", "Node.js", "PostgreSQL", "Stripe", "Cryptomus"],
       points: [
-        "Implemented server provisioning and management workflows using Next.js, TypeScript, Node.js, and PostgreSQL.",
-        "Integrated Stripe and Cryptomus gateways for secure server purchase and subscription processing.",
+        "Built automated server provisioning with Next.js, TypeScript, Node.js and PostgreSQL, integrating the Tenetos and LeaseWeb APIs and reducing provisioning time by 80%.",
+        "Integrated Stripe and Cryptomus payments (2 methods, 3+ subscription tiers) with RBAC, automated invoicing and notifications.",
         "Developed backend automation to monitor server status and synchronize resources across providers.",
       ],
       diagram: {
@@ -280,11 +297,12 @@ export const projects: Project[] = [
     title: "AskMyPDF",
     subtitle: "AI · Retrieval-Augmented Generation",
     accent: "#0F766E",
-    proof: ["Live", "Demo, no sign-up"],
+    proof: ["Live", "Demo, no sign-up", "57 E2E checks"],
     description:
       "Chat with your PDFs. Upload a document and ask questions in plain language — answers are generated by Google Gemini from only the most relevant passages of that PDF, found with MongoDB Atlas Vector Search.",
     highlights: [
-      "RAG pipeline: PDF text extraction → 1,000-character chunks → Gemini embeddings (3,072-dim) → cosine vector search → grounded answer from a Gemini Flash model.",
+      "RAG pipeline: PDF text extraction → 1,000-character chunks → Gemini embeddings (3,072-dim) → cosine vector search over the top 5 passages → grounded answer from a Gemini Flash model.",
+      "Says it can't find the answer instead of guessing; verified with 57 end-to-end checks and 18 unit tests.",
       "Every search is filtered by user and document, behind JWT auth with bcrypt-hashed passwords.",
       "Resilient AI calls: a fallback chain across Gemini models and two API keys that skips any whose quota is spent and retries the rest with backoff.",
       "Separate, saved chat sessions per PDF — several documents can be answering at once.",
@@ -400,7 +418,7 @@ export const projects: Project[] = [
 
 // Quick facts for the hero — each one is stated directly in the content above.
 export const facts = [
-  { value: "~2 yrs", label: "Full-stack experience" },
+  { value: "2+ yrs", label: "Full-stack experience" },
   { value: `0${experience.work.length}`, label: "Platforms built at Sogofy" },
   { value: `${integrations.length + aiApis.length}+`, label: "APIs & integrations" },
   { value: "AI & ML", label: "B.Sc. (Hons.) CS specialization" },

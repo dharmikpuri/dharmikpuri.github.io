@@ -4,7 +4,7 @@ import { useRef } from "react";
 import Image from "next/image";
 import { motion, useInView, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { ArrowDownToLine, ArrowRight } from "lucide-react";
-import { education, experience, profile } from "@/data/portfolio";
+import { education, experience, freelance, profile } from "@/data/portfolio";
 import { cn, scrollToId } from "@/lib/utils";
 import Reveal from "@/components/motion/Reveal";
 import Tag from "@/components/motion/Tag";
@@ -92,13 +92,13 @@ const steps = [
     place: experience.company,
     period: `${experience.start} – ${experience.end}`,
   },
-  // First commits of all three repos are in 2026 (May–July).
+  // Freelance since leaving Sogofy; the three projects (first commits May–July 2026) were built alongside.
   {
-    year: "2026",
-    title: "CollabDoc, AskMyPDF, Trellis",
-    focus: "A local-first editor, a RAG app and the BITS capstone",
-    place: "Live, with code on GitHub",
-    period: "2026 · now",
+    year: freelance.start.slice(-4),
+    title: freelance.role,
+    focus: "4+ client websites, plus CollabDoc, AskMyPDF and Trellis",
+    place: `${freelance.company} · ${freelance.location}`,
+    period: `${freelance.start} · now`,
   },
   { year: degree.period.slice(-4), title: "Degree completes", place: degree.place, period: degree.period.split(" – ")[1], future: true },
 ];

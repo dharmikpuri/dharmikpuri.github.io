@@ -16,7 +16,7 @@ const instrument = Instrument_Serif({
 
 const title = `${profile.name} — ${profile.role}`;
 const description =
-  "Software Engineer working across the full stack and AI, with nearly 2 years of experience building and scaling SaaS platforms, CRM systems and AI-powered tools with React, Next.js, Node.js and PostgreSQL.";
+  "Software Engineer working across the full stack and AI, with 2+ years of experience building and scaling SaaS platforms, CRM systems and AI-powered tools with React, Next.js, Node.js and PostgreSQL.";
 
 const siteUrl = "https://dharmikpuri.github.io";
 

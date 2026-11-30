@@ -6,14 +6,14 @@ import { scrollToId } from "@/lib/utils";
 import DrawLine from "@/components/motion/DrawLine";
 import Reveal from "@/components/motion/Reveal";
 
-const BAND = ["Open to work", "Full-time & freelance"];
+const BAND = ["Open to work", "Full-time roles"];
 
 /** The ember strip above the footer. The moving copy is decorative; the sentence is read once. */
 function OpenToWorkBand() {
   const half = Array.from({ length: 4 }, () => BAND).flat();
   return (
     <div className="marquee overflow-hidden bg-ember pt-3.5 pb-11 text-ink md:pt-4 md:pb-14">
-      <p className="sr-only">Open to work: full-time and freelance.</p>
+      <p className="sr-only">Open to work: full-time roles.</p>
       <div aria-hidden className="marquee-track">
         {[0, 1].map((copy) => (
           <div key={copy} className="flex shrink-0 items-center">
