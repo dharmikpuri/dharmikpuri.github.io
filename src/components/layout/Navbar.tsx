@@ -1,203 +1,252 @@
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Download } from "lucide-react";
-import ThemeToggle from "../ThemeToggle";
+"use client";
 
-const navItems = [
-  { label: "About", href: "#about" },
-  { label: "Experience", href: "#experience" },
-  { label: "Skills", href: "#skills" },
-  { label: "Projects", href: "#projects" },
-  { label: "Contact", href: "#contact" },
-];
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
+import { ArrowDownToLine, ArrowUpRight } from "lucide-react";
+import { navItems, profile } from "@/data/portfolio";
+import { cn, navigateTo, scrollToId } from "@/lib/utils";
+import SwapArrow from "@/components/motion/SwapArrow";
 
-const Navbar = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("about");
+export default function Navbar() {
+  const [active, setActive] = useState("");
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [onDark, setOnDark] = useState(false);
+  const { scrollY, scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30 });
+
+  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 24));
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+    // Which section sits under the middle of the viewport.
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    ["home", ...navItems.map((n) => n.id)].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
 
-      // Update active section based on scroll position
-      const sections = ["about", "experience", "skills", "projects", "contact"];
-      const current = sections.find((section) => {
-        const element = document.getElementById(section);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          return rect.top <= 100 && rect.bottom >= 100;
-        }
-        return false;
-      });
-      if (current) setActiveSection(current);
+    // Switch the bar to its dark treatment while it overlaps a dark section
+    // (the observed band is the top ~6% of the viewport, where the bar sits).
+    const under = new Set<Element>();
+    const dark = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => (e.isIntersecting ? under.add(e.target) : under.delete(e.target)));
+        setOnDark(under.size > 0);
+      },
+      { rootMargin: "0px 0px -94% 0px" },
+    );
+    document.querySelectorAll("[data-theme='dark']").forEach((el) => dark.observe(el));
+
+    return () => {
+      io.disconnect();
+      dark.disconnect();
     };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const scrollToSection = (href: string) => {
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-    setIsMobileMenuOpen(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  // While the mobile menu is open: lock scrolling, make the page behind it inert,
+  // keep Tab inside the menu and its toggle, and close on Escape or when the screen grows to md.
+  useEffect(() => {
+    if (!open) return;
+    const behind = [document.querySelector("main"), document.querySelector("footer")];
+    document.documentElement.style.overflow = "hidden";
+    behind.forEach((el) => el && (el.inert = true));
+
+    const focusables = () =>
+      [toggleRef.current, ...(menuRef.current?.querySelectorAll<HTMLElement>("a[href], button") ?? [])].filter(
+        (el): el is HTMLElement => !!el,
+      );
+    menuRef.current?.querySelector<HTMLElement>("button")?.focus();
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        toggleRef.current?.focus();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = focusables();
+      const i = items.indexOf(document.activeElement as HTMLElement);
+      if (e.shiftKey && i <= 0) {
+        e.preventDefault();
+        items.at(-1)?.focus();
+      } else if (!e.shiftKey && (i === -1 || i === items.length - 1)) {
+        e.preventDefault();
+        items[0]?.focus();
+      }
+    };
+    const md = window.matchMedia("(min-width: 768px)");
+    const onResize = () => md.matches && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    md.addEventListener("change", onResize);
+
+    return () => {
+      document.documentElement.style.overflow = "";
+      behind.forEach((el) => el && (el.inert = false));
+      document.removeEventListener("keydown", onKey);
+      md.removeEventListener("change", onResize);
+    };
+  }, [open]);
+
+  const go = (id: string) => {
+    setOpen(false);
+    requestAnimationFrame(() => scrollToId(id));
   };
 
-  const getSectionFromHref = (href: string) => {
-    if (href === "#about") return "about";
-    if (href === "#experience") return "experience";
-    if (href === "#skills") return "skills";
-    if (href === "#projects") return "projects";
-    if (href === "#contact") return "contact";
-    return "";
+  // The name goes back to the top on the home page, and to the home page from a case study.
+  const onHome = usePathname() === "/";
+  const goHome = () => {
+    if (onHome) return go("top");
+    setOpen(false);
+    navigateTo("/", "Home");
   };
+
+  const dark = onDark && !open;
 
   return (
     <>
-      <motion.nav
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.5 }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          isScrolled ? "bg-background/95 backdrop-blur-md border-b border-border shadow-sm" : "bg-transparent"
-        }`}
+      <motion.div aria-hidden className="fixed inset-x-0 top-0 z-70 h-0.5 origin-left bg-ember" style={{ scaleX: progress }} />
+
+      <header
+        className={cn(
+          "fixed inset-x-0 top-0 z-60 transition-colors duration-500",
+          scrolled && !open && (dark ? "bg-night/80 backdrop-blur-xl" : "bg-porcelain/80 backdrop-blur-xl"),
+          scrolled && !open && (dark ? "border-b border-night-line" : "border-b border-hairline"),
+        )}
       >
-        <div className="section-container">
-          <div className="flex items-center justify-between h-16 md:h-20">
-            {/* Logo */}
-            <motion.a
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
-              className="text-xl font-bold gradient-text cursor-pointer"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              Dharmik
-            </motion.a>
-
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-8">
-              {navItems.map((item) => (
-                <button
-                  key={item.label}
-                  onClick={() => scrollToSection(item.href)}
-                  className={`nav-link ${activeSection === getSectionFromHref(item.href) ? "text-foreground active" : ""}`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Right Actions */}
-            <div className="hidden md:flex items-center gap-3">
-              <ThemeToggle />
-              <motion.a
-                href="/resume/Dharmik_Puri_Goswami_Resume.pdf"
-                download
-                className="btn-primary text-sm py-2.5"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Download size={16} />
-                Resume
-              </motion.a>
-            </div>
-
-            {/* Mobile Actions */}
-            <div className="flex md:hidden items-center gap-2">
-              <ThemeToggle />
-              <button
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="p-2 text-foreground"
-                aria-label="Toggle menu"
-              >
-                {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-              </button>
-            </div>
-          </div>
-        </div>
-      </motion.nav>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-40 pt-20 bg-background/98 backdrop-blur-xl md:hidden"
+        <nav aria-label="Primary" className={cn("shell flex h-16 items-center justify-between gap-6", dark ? "text-porcelain" : "text-ink")}>
+          <button
+            onClick={goHome}
+            className="group flex items-baseline gap-3 text-left touch:-my-3 touch:py-3"
+            aria-label={onHome ? "Back to top" : "Go to the home page"}
           >
-            <div className="flex flex-col items-center gap-6 p-8">
-              {navItems.map((item, index) => (
-                <motion.button
-                  key={item.label}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                  onClick={() => scrollToSection(item.href)}
-                  className="text-xl font-medium text-foreground hover:text-primary transition-colors"
+            <span className="text-[15px] font-semibold tracking-tight whitespace-nowrap">{profile.name}</span>
+            <span className={cn("hidden font-mono text-[11px] lg:inline", dark ? "text-night-muted" : "text-steel")}>
+              {profile.role}
+            </span>
+          </button>
+
+          <ul className="hidden items-center gap-5 md:flex lg:gap-7">
+            {navItems.map((item, i) => (
+              <li key={item.id}>
+                <button
+                  onClick={() => go(item.id)}
+                  aria-current={active === item.id ? "true" : undefined}
+                  className={cn(
+                    "group flex items-baseline justify-center gap-1.5 text-[14px] transition-colors duration-300 touch:-my-3 touch:min-w-11 touch:py-3",
+                    active === item.id
+                      ? dark ? "text-porcelain" : "text-ink"
+                      : dark ? "text-night-text hover:text-porcelain" : "text-steel hover:text-ink",
+                  )}
                 >
-                  {item.label}
-                </motion.button>
+                  <span className={cn("hidden font-mono text-[10px] lg:inline", active === item.id ? "text-ember" : "opacity-60")}>0{i + 1}</span>
+                  <span className="relative">
+                    {item.label}
+                    {/* One underline that glides between links as the active section changes */}
+                    {active === item.id && (
+                      <motion.span
+                        layoutId="nav-underline"
+                        className="absolute inset-x-0 -bottom-1.5 h-px bg-ember"
+                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      />
+                    )}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex items-center gap-2">
+            <a
+              href={profile.resume}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn("btn hidden py-2.5! sm:inline-flex touch:py-3!", dark ? "btn-ember" : "btn-ink")}
+            >
+              Résumé
+              <SwapArrow dir="down" size={15} />
+            </a>
+            <button
+              ref={toggleRef}
+              onClick={() => setOpen((o) => !o)}
+              className={cn(
+                "flex h-11 items-center gap-2.5 rounded-full border px-4 text-sm md:hidden",
+                dark ? "border-white/20" : "border-ink/15",
+              )}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+            >
+              {/* Two-line hamburger that folds into an X */}
+              <span aria-hidden className="relative h-2.5 w-4">
+                <span
+                  className={cn(
+                    "absolute inset-x-0 top-0 h-px bg-current transition-transform duration-300",
+                    open && "translate-y-[4.5px] rotate-45",
+                  )}
+                />
+                <span
+                  className={cn(
+                    "absolute inset-x-0 bottom-0 h-px bg-current transition-transform duration-300",
+                    open && "translate-y-[-4.5px] -rotate-45",
+                  )}
+                />
+              </span>
+              {open ? "Close" : "Menu"}
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            ref={menuRef}
+            id="mobile-menu"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-porcelain px-4 pt-24 pb-8 sm:px-6 md:hidden"
+          >
+            <ul className="flex-1 border-t border-hairline">
+              {navItems.map((item, i) => (
+                <motion.li
+                  key={item.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.05 + i * 0.05, duration: 0.5, ease: [0.25, 1, 0.5, 1] }}
+                  className="border-b border-hairline"
+                >
+                  <button onClick={() => go(item.id)} className="flex w-full items-center justify-between py-5 text-left">
+                    <span className="flex items-baseline gap-3">
+                      <span className="font-mono text-xs text-steel">0{i + 1}</span>
+                      <span className={cn("text-3xl font-semibold tracking-tight", active === item.id && "text-ember-deep")}>
+                        {item.label}
+                      </span>
+                    </span>
+                    <ArrowUpRight size={20} className="text-steel" />
+                  </button>
+                </motion.li>
               ))}
-              <motion.a
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-                href="/resume/Dharmik_Puri_Goswami_Resume.pdf"
-                download
-                className="btn-primary mt-4"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Download size={18} />
-                Download Resume
-              </motion.a>
+            </ul>
+            <div className="space-y-4">
+              <a href={`mailto:${profile.email}`} className="block py-3 font-mono text-sm text-graphite">
+                {profile.email}
+              </a>
+              <a href={profile.resume} target="_blank" rel="noopener noreferrer" className="btn btn-ink w-full">
+                Download résumé
+                <ArrowDownToLine size={15} />
+              </a>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Scroll Progress Indicator */}
-      <ScrollProgress />
     </>
   );
-};
-
-const ScrollProgress = () => {
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const scrollProgress = (window.scrollY / totalHeight) * 100;
-      setProgress(scrollProgress);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  return (
-    <div className="fixed top-0 left-0 right-0 h-0.5 bg-border/50 z-[60]">
-      <motion.div
-        className="h-full"
-        style={{
-          width: `${progress}%`,
-          background: "var(--gradient-primary)",
-        }}
-        initial={{ width: 0 }}
-      />
-    </div>
-  );
-};
-
-export default Navbar;
+}

@@ -1,0 +1,298 @@
+@import "tailwindcss";
+
+/* Touch screens: used to grow tap targets to 44 × 44 without changing the mouse layout. */
+@custom-variant touch (@media (pointer: coarse));
+
+/* ------------------------------------------------------------------ */
+/*  Design tokens — "Precision, with warmth"                           */
+/*  Contrast (WCAG): ink/porcelain 17.2 · graphite 8.1 · steel 4.9 ·   */
+/*  ember-deep 5.1 (small text) · ember 3.4 (large text & fills only)  */
+/*  · ink on ember 5.0 · porcelain on night 17.4 · night-text 7.5      */
+/* ------------------------------------------------------------------ */
+@theme {
+  --color-porcelain: #f5f4f0;
+  --color-paper: #ffffff;
+  --color-mist: #ecebe6;
+  --color-hairline: #e1dfd8;
+  --color-ink: #111111;
+  --color-graphite: #4a4a48;
+  --color-steel: #6b6a66;
+
+  --color-ember: #e8501e;
+  --color-ember-deep: #b8400f;
+  --color-ember-soft: #fbe3d8;
+
+  --color-night: #0f0f0f;
+  --color-night-2: #181817;
+  --color-night-line: rgb(255 255 255 / 0.09);
+  --color-night-text: #a3a29c;
+  --color-night-muted: #8a8984;
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-pulse-soft: pulse-soft 2.4s ease-out infinite;
+
+  @keyframes pulse-soft {
+    0% { box-shadow: 0 0 0 0 rgb(232 80 30 / 0.45); }
+    70% { box-shadow: 0 0 0 8px rgb(232 80 30 / 0); }
+    100% { box-shadow: 0 0 0 0 rgb(232 80 30 / 0); }
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--color-porcelain);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-porcelain font-sans text-ink antialiased;
+    font-feature-settings: "ss01", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--color-ember);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ember);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+@layer components {
+  /* 16px gutters on phones, 24px from sm, 32px from md; content never wider than 1240px. */
+  .shell {
+    width: min(1240px, 100% - 2rem);
+    margin-inline: auto;
+  }
+  @media (min-width: 640px) {
+    .shell { width: min(1240px, 100% - 3rem); }
+  }
+  @media (min-width: 768px) {
+    .shell { width: min(1240px, 100% - 4rem); }
+  }
+
+  /* Small mono label with an ember tick — the system's section marker */
+  .tag {
+    @apply inline-flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.14em] text-steel uppercase;
+  }
+  .tag::before {
+    content: "";
+    @apply h-px w-4 bg-ember;
+  }
+
+  .h-display {
+    @apply font-sans font-semibold text-balance;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+  }
+  .h-section {
+    @apply font-sans font-semibold text-balance;
+    font-size: clamp(2.4rem, 5.2vw, 4.5rem);
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+  }
+  /* The one expressive move: a serif italic word inside grotesk headlines */
+  .accent {
+    @apply font-serif font-normal italic;
+    letter-spacing: -0.01em;
+  }
+
+  .btn {
+    @apply relative isolate inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-5 py-3 text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,transform] duration-300;
+    transition-timing-function: var(--ease-out-quart);
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-ink { @apply bg-ink text-porcelain hover:bg-ember hover:text-ink; }
+  .btn-ember { @apply bg-ember text-ink hover:bg-ink hover:text-porcelain; }
+  .btn-line { @apply border border-ink/20 text-ink hover:border-ink hover:bg-ink hover:text-porcelain; }
+  .btn-line-night { @apply border border-white/20 text-porcelain hover:border-ember hover:bg-ember hover:text-ink; }
+  /* Arrow swap: the icon exits along its direction and a fresh copy enters behind it */
+  .swap { position: relative; display: inline-block; overflow: hidden; flex-shrink: 0; }
+  .swap > svg { position: absolute; inset: 0; transition: transform 0.45s var(--ease-out-expo); }
+  .swap-up-right > svg:last-child { transform: translate(-110%, 110%); }
+  .swap-right > svg:last-child { transform: translateX(-110%); }
+  .swap-down > svg:last-child { transform: translateY(-110%); }
+  :is(.btn, .group):hover .swap-up-right > svg:first-child { transform: translate(110%, -110%); }
+  :is(.btn, .group):hover .swap-right > svg:first-child { transform: translateX(110%); }
+  :is(.btn, .group):hover .swap-down > svg:first-child { transform: translateY(110%); }
+  :is(.btn, .group):hover .swap > svg:last-child { transform: none; }
+  .swap > svg:last-child { transition-delay: 0.06s; }
+
+  /* The underline sits under the text, not under any extra tap padding. */
+  .link-u {
+    background: linear-gradient(currentColor 0 0) 0 100% / 0 1px no-repeat content-box;
+    transition: background-size 0.5s var(--ease-out-expo);
+  }
+  .link-u:hover { background-size: 100% 1px; }
+
+  .chip {
+    @apply inline-flex items-center rounded-full border border-hairline bg-paper px-2.5 py-1 font-mono text-[11px] text-graphite;
+  }
+  .chip-night {
+    @apply inline-flex items-center rounded-full border border-night-line px-2.5 py-1 font-mono text-[11px] text-night-text;
+  }
+
+  /* Hairline frame with "+" registration marks at the corners */
+  .frame { position: relative; }
+  .frame::before,
+  .frame::after {
+    content: "+";
+    position: absolute;
+    font: 300 14px/1 var(--font-geist-mono, monospace);
+    color: var(--color-steel);
+    pointer-events: none;
+  }
+  .frame::before { top: -8px; left: -5px; }
+  .frame::after { bottom: -8px; right: -5px; }
+
+  /* Per-project brand colour: --p is set on the project row, and its hover states, live dot and
+     markers read it. Ember is the fallback, so a project without a colour keeps the house look. */
+  .proj {
+    --p: var(--color-ember);
+    --p-soft: color-mix(in oklab, var(--p) 50%, transparent);
+  }
+  .proj .btn-ink:hover { background-color: var(--p); color: #fff; }
+  .proj .frame-p {
+    transition: border-color 0.5s var(--ease-out-quart), box-shadow 0.5s var(--ease-out-quart);
+  }
+  .proj .frame-p:hover {
+    border-color: var(--p-soft);
+    box-shadow: 0 30px 60px -35px color-mix(in oklab, var(--p) 60%, transparent);
+  }
+  .proof {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-hairline bg-paper px-2.5 py-1 font-mono text-[10.5px] tracking-[0.06em] text-graphite uppercase;
+  }
+  .dot-live {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--p, var(--color-ember));
+    animation: pulse-p 2.4s ease-out infinite;
+  }
+
+  /* Endless text strip: two identical halves slide left by half their width, then repeat. */
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 36s linear infinite;
+  }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+
+  /* Case-study backdrops behind the text-heavy sections, each drawn from its product:
+     ruled lines for a document editor, a dot grid for the PDF chat, board columns for the tracker.
+     They fade out towards the edges so the text stays the focus. */
+  .cs-pattern {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    mask-image: radial-gradient(ellipse 75% 70% at 22% 45%, #000 15%, transparent 72%);
+  }
+  .cs-lines {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0 35px,
+      color-mix(in oklab, var(--p) 16%, transparent) 35px 36px
+    );
+  }
+  .cs-dots {
+    background-image: radial-gradient(color-mix(in oklab, var(--p) 34%, transparent) 1.2px, transparent 1.7px);
+    background-size: 22px 22px;
+  }
+  .cs-board {
+    background-image:
+      linear-gradient(to right, color-mix(in oklab, var(--p) 16%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--p) 7%, transparent) 1px, transparent 1px);
+    background-size: 25% 100%, 100% 72px;
+  }
+}
+
+@keyframes pulse-p {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--p, #e8501e) 50%, transparent); }
+  70% { box-shadow: 0 0 0 7px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Entrances for the first screen, in CSS so it paints before any JavaScript loads:
+   framer-motion would hold it at opacity 0 until hydration, seconds on a slow phone.
+   --d sets the delay; on a first visit the intro's length is added, so the reveal plays as the curtain lifts. */
+.enter { animation: enter-rise 0.9s var(--ease-out-quart) var(--d, 0s) both; }
+.enter-word { animation: enter-word 0.85s var(--ease-out-expo) var(--d, 0s) both; }
+.enter-clip { animation: enter-clip 1.3s var(--ease-out-quart) var(--d, 0s) both; }
+.enter-pop { animation: enter-pop 0.8s var(--ease-out-quart) var(--d, 0s) both; }
+html:not([data-intro-seen]) :is(.enter, .enter-word, .enter-clip, .enter-pop) {
+  animation-delay: calc(var(--d, 0s) + 0.5s);
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.enter, .enter-word, .enter-clip, .enter-pop) { animation: none !important; }
+}
+@keyframes enter-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes enter-word { from { transform: translateY(110%); } }
+@keyframes enter-clip { from { opacity: 0; clip-path: inset(12% 0 0 0); } }
+@keyframes enter-pop { from { opacity: 0; transform: scale(0.6); } }
+
+/* First visit only: a one-line hello types in, then the curtain lifts (about 1.2 s in all).
+   Returning visitors (marked on <html> by the intro script) and reduced motion skip it. */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-night);
+  color: var(--color-porcelain);
+  pointer-events: none;
+  animation: intro-lift 0.5s var(--ease-out-expo) 0.72s forwards;
+}
+html[data-intro-seen] .intro { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .intro { display: none; }
+}
+.intro-line {
+  font: 500 clamp(1.1rem, 2.2vw, 1.6rem) / 1 var(--font-geist-mono), ui-monospace, monospace;
+}
+.intro-type {
+  display: inline-block;
+  vertical-align: bottom;
+  overflow: hidden;
+  white-space: nowrap;
+  width: 0;
+  padding-right: 2px;
+  border-right: 2px solid var(--color-ember);
+  animation: intro-type 0.45s steps(18, end) 0.1s forwards;
+}
+@keyframes intro-type {
+  to { width: calc(18ch + 2px); }
+}
+@keyframes intro-lift {
+  to { transform: translateY(-100%); visibility: hidden; }
+}

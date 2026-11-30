@@ -1,279 +1,223 @@
-import { motion } from 'framer-motion';
-import { useInView } from 'framer-motion';
-import { useRef, useState, useEffect } from 'react';
-import { ExternalLink, Github } from 'lucide-react';
+"use client";
 
-// Import project screenshots
-import fitness1 from '@/assets/projects/fitness-1.png';
-import emporium1 from '@/assets/projects/emporium-1.png';
-import lenskart1 from '@/assets/projects/lenskart-1.png';
-import booking1 from '@/assets/projects/booking-1.png';
+import { profile, projects } from "@/data/portfolio";
+import { cn } from "@/lib/utils";
+import { GithubIcon } from "@/components/Icons";
+import ScreensFolder from "@/components/ScreensFolder";
+import VideoFrame from "@/components/VideoFrame";
+import { TransitionLink } from "@/components/PageTransition";
+import { caseStudies } from "@/data/caseStudies";
+import DrawLine from "@/components/motion/DrawLine";
+import Reveal from "@/components/motion/Reveal";
+import Scramble from "@/components/motion/Scramble";
+import SplitWords from "@/components/motion/SplitWords";
+import SwapArrow from "@/components/motion/SwapArrow";
+import Tag from "@/components/motion/Tag";
 
-const projects = [
-  {
-    id: 1,
-    title: 'FitnessFuel',
-    subtitle: 'Health & Fitness Platform',
-    description: 'FitnessFuel simplifies nutrition and calorie tracking, provides the data you want, and helps you make sense of it all. It also provides exercise and diet plans according to your needs (beginners, intermediate, expert).',
-    tech: ['React', 'Node.js', 'MongoDB', 'Chakra UI', 'Express.js'],
-    images: [fitness1],
-    githubLink: 'https://github.com/dharmikpuri/FitnessFuel',
-    liveLink: 'https://frontend-iota-blond.vercel.app/',
-  },
-  {
-    id: 2,
-    title: 'ElectroEmporium',
-    subtitle: 'E-commerce Platform',
-    description: 'ElectroEmporium is an online platform that allows users to browse and purchase the latest smart devices and gadgets. It has a wide range of devices available in various categories such as Mac, iPhones, iPads, smart watches, airpods, etc.',
-    tech: ['React', 'Redux', 'Node.js', 'MongoDB', 'Chakra UI'],
-    images: [emporium1],
-    githubLink: 'https://github.com/dharmikpuri/Apple-Clone',
-    liveLink: 'https://electro-emporium.vercel.app/',
-  },
-  {
-    id: 3,
-    title: 'LensKart Clone',
-    subtitle: 'Eyewear E-commerce',
-    description: 'Lenskart is an Eyecare Website which provides Eyeglasses and Sunglasses at affordable prices. Features include product catalog, cart functionality, user authentication, and seamless checkout experience.',
-    tech: ['React', 'JavaScript', 'CSS', 'Node.js', 'MongoDB'],
-    images: [lenskart1],
-    githubLink: 'https://github.com/dharmikpuri/LensKart-Clone',
-    liveLink: 'https://eyecare-dharmikpuri.vercel.app/',
-  },
-  {
-    id: 4,
-    title: 'MBooking',
-    subtitle: 'Travel Booking Platform',
-    description: 'Booking.com clone providing online reservation services for hotels and accommodations. Features include search functionality, booking management, user authentication, and admin dashboard.',
-    tech: ['React', 'Redux', 'Node.js', 'MongoDB', 'Chakra UI'],
-    images: [booking1],
-    githubLink: 'https://github.com/dharmikpuri/Booking.com-Clone',
-    liveLink: 'https://mbooking-beta.vercel.app/',
-  },
-];
+type Project = (typeof projects)[number];
 
-const ImageCarousel = ({ images }: { images: string[] }) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-
-  useEffect(() => {
-    if (images.length <= 1) return;
-    
-    const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % images.length);
-    }, 2000);
-
-    return () => clearInterval(interval);
-  }, [images.length]);
-
+/** An earlier build: its screens folder on the left, a compact write-up on the right. */
+function EarlierRow({ p }: { p: Project }) {
+  const shots = [p.image, ...(p.gallery ?? [])];
   return (
-    <div className="relative w-full h-full overflow-hidden rounded-xl group">
-      {images.map((image, index) => (
-        <motion.img
-          key={index}
-          src={image}
-          alt={`Screenshot ${index + 1}`}
-          className="absolute inset-0 w-full h-full object-cover object-top"
-          initial={{ opacity: 0 }}
-          animate={{ 
-            opacity: index === currentIndex ? 1 : 0,
-            scale: index === currentIndex ? 1 : 1.1
-          }}
-          transition={{ duration: 0.7, ease: "easeInOut" }}
-        />
-      ))}
-      {/* Gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-      {images.length > 1 && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
-          {images.map((_, index) => (
-            <button
-              key={index}
-              onClick={() => setCurrentIndex(index)}
-              className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                index === currentIndex 
-                  ? 'bg-primary w-8 shadow-lg shadow-primary/50' 
-                  : 'bg-white/50 hover:bg-white/80'
-              }`}
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
-
-const ProjectCard = ({ 
-  project, 
-  index, 
-  isInView 
-}: { 
-  project: typeof projects[0]; 
-  index: number; 
-  isInView: boolean;
-}) => {
-  const isEven = index % 2 === 0;
-  
-  return (
-    <motion.article
-      initial={{ opacity: 0, y: 60 }}
-      animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.7, delay: index * 0.2, ease: "easeOut" }}
-      className={`flex flex-col ${isEven ? 'lg:flex-row' : 'lg:flex-row-reverse'} gap-8 lg:gap-12 items-center group`}
+    <li
+      style={p.accent ? ({ "--p": p.accent } as React.CSSProperties) : undefined}
+      className="proj grid items-center gap-8 border-b border-hairline py-10 last:border-b-0 sm:py-14 md:py-16 lg:grid-cols-12 lg:gap-x-12"
     >
-      {/* Image Section */}
-      <motion.div 
-        className="w-full lg:w-1/2 aspect-video rounded-2xl overflow-hidden relative"
-        style={{
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.05)'
-        }}
-        whileHover={{ 
-          scale: 1.03,
-          boxShadow: '0 30px 60px -15px rgba(0, 0, 0, 0.3), 0 0 40px -10px hsl(var(--primary) / 0.2)'
-        }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-      >
-        {/* Animated border gradient */}
-        <motion.div 
-          className="absolute -inset-[1px] rounded-2xl z-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-          style={{
-            background: 'linear-gradient(135deg, hsl(var(--primary) / 0.5), hsl(280, 87%, 65%, 0.5), hsl(var(--primary) / 0.5))',
-            backgroundSize: '200% 200%'
-          }}
-          animate={{
-            backgroundPosition: ['0% 0%', '100% 100%', '0% 0%']
-          }}
-          transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-        />
-        <div className="relative z-10 w-full h-full rounded-2xl overflow-hidden">
-          <ImageCarousel images={project.images} />
-        </div>
-      </motion.div>
-
-      {/* Content Section */}
-      <div className={`w-full lg:w-1/2 ${isEven ? 'lg:pl-4' : 'lg:pr-4'}`}>
-        <motion.span 
-          className="inline-block text-primary text-sm font-semibold uppercase tracking-wider"
-          initial={{ opacity: 0, x: isEven ? -30 : 30 }}
-          animate={isInView ? { opacity: 1, x: 0 } : {}}
-          transition={{ duration: 0.6, delay: index * 0.2 + 0.2 }}
-        >
-          {project.subtitle}
-        </motion.span>
-        
-        <motion.h3 
-          className="text-2xl md:text-3xl lg:text-4xl font-bold mt-3 mb-5 bg-clip-text"
-          initial={{ opacity: 0, x: isEven ? -30 : 30 }}
-          animate={isInView ? { opacity: 1, x: 0 } : {}}
-          transition={{ duration: 0.6, delay: index * 0.2 + 0.3 }}
-        >
-          {project.title}
-        </motion.h3>
-        
-        <motion.p 
-          className="text-muted-foreground leading-relaxed mb-6 text-base lg:text-lg"
-          initial={{ opacity: 0, x: isEven ? -30 : 30 }}
-          animate={isInView ? { opacity: 1, x: 0 } : {}}
-          transition={{ duration: 0.6, delay: index * 0.2 + 0.4 }}
-        >
-          {project.description}
-        </motion.p>
-
-        {/* Tech Stack */}
-        <motion.div 
-          className="flex flex-wrap gap-2 mb-8"
-          initial={{ opacity: 0, y: 15 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: index * 0.2 + 0.5 }}
-        >
-          {project.tech.map((tech, techIndex) => (
-            <motion.span
-              key={tech}
-              className="px-4 py-2 text-xs font-medium bg-primary/10 text-primary rounded-full border border-primary/20 hover:bg-primary/20 hover:border-primary/40 transition-all duration-300 cursor-default"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={isInView ? { opacity: 1, scale: 1 } : {}}
-              transition={{ duration: 0.4, delay: index * 0.2 + 0.6 + techIndex * 0.05 }}
-              whileHover={{ scale: 1.05, y: -2 }}
-            >
-              {tech}
-            </motion.span>
-          ))}
-        </motion.div>
-
-        {/* Links */}
-        <motion.div 
-          className="flex gap-4"
-          initial={{ opacity: 0, y: 15 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: index * 0.2 + 0.7 }}
-        >
-          <motion.a
-            href={project.githubLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-secondary hover:bg-secondary/80 rounded-xl transition-all font-medium text-sm border border-border hover:border-primary/30 shadow-sm hover:shadow-md"
-            whileHover={{ scale: 1.02, y: -2 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            <Github size={18} />
-            View Code
-          </motion.a>
-          <motion.a
-            href={project.liveLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl transition-all font-medium text-sm shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30"
-            whileHover={{ scale: 1.02, y: -2 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            <ExternalLink size={18} />
-            Live Demo
-          </motion.a>
-        </motion.div>
+      <div className="min-w-0 lg:col-span-6">
+        <ScreensFolder compact title={p.title} live={p.live} shots={shots} />
       </div>
-    </motion.article>
+
+      <Reveal className="flex flex-col lg:col-span-6 lg:pl-4">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs text-steel">
+          <span className="text-(--p)">{p.earlier?.year}</span>
+          <span aria-hidden>·</span>
+          <span>{p.subtitle}</span>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <h4 className="text-[clamp(1.9rem,3vw,2.6rem)] leading-none font-semibold tracking-[-0.045em]">{p.title}</h4>
+          {p.earlier?.team && <span className="proof">{p.earlier.team}</span>}
+        </div>
+        <p className="mt-5 leading-relaxed text-graphite">{p.description}</p>
+        {p.earlier?.part && (
+          <p className="mt-5 grid grid-cols-[1.1rem_1fr] leading-relaxed text-graphite">
+            <span aria-hidden className="mt-[0.75em] h-px w-2.5 bg-(--p)" />
+            <span>
+              <span className="font-medium text-ink">My part: </span>
+              {p.earlier.part}
+            </span>
+          </p>
+        )}
+        <ul className="mt-6 flex flex-wrap gap-1.5" aria-label="Technologies">
+          {p.tech.map((t) => (
+            <li key={t} className="chip">
+              {t}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-7 flex flex-wrap gap-2.5">
+          <a href={p.live} target="_blank" rel="noopener noreferrer" aria-label={`${p.title} live demo`} className="btn btn-ink">
+            Live demo
+            <SwapArrow />
+          </a>
+          <a href={p.github} target="_blank" rel="noopener noreferrer" aria-label={`${p.title} source code`} className="btn btn-line">
+            <GithubIcon size={15} />
+            Source
+          </a>
+        </div>
+        {p.note && <p className="mt-4 font-mono text-[11px] leading-relaxed text-steel">{p.note}</p>}
+      </Reveal>
+    </li>
   );
-};
+}
 
-const Projects = () => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+/** Slug of the project's case study, if it has one. */
+const studyOf = (title: string) => caseStudies.find((c) => c.project === title)?.slug;
 
+const featured = projects.filter((p) => !p.earlier);
+const earlier = projects.filter((p) => p.earlier);
+const years = earlier.map((p) => Number(p.earlier?.year)).filter(Boolean);
+const earlierYears =
+  Math.min(...years) === Math.max(...years) ? String(years[0]) : `${Math.min(...years)}–${Math.max(...years)}`;
+
+export default function Projects() {
   return (
-    <section id="projects" className="py-16 md:py-20 relative overflow-hidden">
-      {/* Background decoration */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 -left-1/4 w-1/2 h-1/2 bg-primary/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 -right-1/4 w-1/2 h-1/2 bg-accent/5 rounded-full blur-3xl" />
-      </div>
-      
-      <div className="section-container relative z-10" ref={ref}>
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-10"
-        >
-          <span className="text-primary font-medium text-sm mb-2 block">Featured Work</span>
-          <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold">
-            Recent <span className="gradient-text">Projects</span>
-          </h2>
-        </motion.div>
+    <section id="projects" className="py-12 sm:py-20 md:py-32">
+      <div className="shell">
+        <header className="flex flex-col justify-between gap-8 pb-10 sm:pb-12 md:flex-row md:items-end md:pb-16">
+          <div>
+            <Tag>Projects</Tag>
+            <h2 className="h-section mt-6">
+              <SplitWords text="Selected full-stack projects." accent={["full-stack"]} />
+            </h2>
+          </div>
+          <Reveal className="flex flex-col gap-4 md:items-end">
+            <p className="max-w-xs text-graphite md:text-right">
+              End-to-end builds, from an AI document assistant to full e-commerce — each one live, with code on GitHub.
+            </p>
+            <a href={profile.github} target="_blank" rel="noopener noreferrer" className="btn btn-line">
+              <GithubIcon size={15} />
+              All repositories
+            </a>
+          </Reveal>
+        </header>
+        <DrawLine />
 
-        {/* Projects List */}
-        <div className="flex flex-col gap-12 lg:gap-16">
-          {projects.map((project, index) => (
-            <ProjectCard 
-              key={project.id} 
-              project={project} 
-              index={index} 
-              isInView={isInView} 
-            />
+        <ol>
+          {featured.map((p, i) => (
+            <li
+              key={p.title}
+              style={p.accent ? ({ "--p": p.accent } as React.CSSProperties) : undefined}
+              className="proj grid gap-8 border-b border-hairline py-10 sm:py-14 md:py-20 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-10"
+            >
+              <div className="min-w-0 lg:col-span-7 lg:col-start-6 lg:row-start-1">
+                <ScreensFolder title={p.title} live={p.live} shots={[p.image, ...(p.gallery ?? [])]} />
+              </div>
+
+              <Reveal className="flex flex-col lg:col-span-5 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+                <div className="flex items-center justify-between gap-4 font-mono text-xs text-steel">
+                  <Scramble text={String(i + 1).padStart(2, "0")} />
+                  <span className="text-right">{p.subtitle}</span>
+                </div>
+                {p.proof && (
+                  <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="At a glance">
+                    {p.proof.map((fact, k) => (
+                      <li key={fact} className="proof">
+                        {k === 0 && <span aria-hidden className="dot-live" />}
+                        {fact}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <h3
+                  className={cn(
+                    "text-[clamp(2.2rem,4vw,3.4rem)] leading-none font-semibold tracking-[-0.045em]",
+                    p.proof ? "mt-4" : "mt-5",
+                  )}
+                >
+                  {p.title}
+                </h3>
+                <p className="mt-6 leading-relaxed text-graphite">{p.description}</p>
+                {p.highlights && (
+                  <div className="mt-6">
+                    <p className="font-mono text-[11px] tracking-[0.12em] text-steel uppercase">How it works</p>
+                    <ul className="mt-3 space-y-2.5">
+                      {p.highlights.map((h) => (
+                        <li
+                          key={h}
+                          className="grid grid-cols-[1.1rem_1fr] text-base leading-relaxed text-graphite lg:text-[15px]"
+                        >
+                          <span aria-hidden className="mt-[0.7em] h-px w-2.5 bg-(--p)" />
+                          {h}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                <ul className="mt-6 flex flex-wrap gap-2" aria-label="Technologies">
+                  {p.tech.map((t) => (
+                    <li key={t} className="chip">
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-8 flex flex-wrap gap-3 lg:mt-auto lg:pt-10">
+                  <a href={p.live} target="_blank" rel="noopener noreferrer" className="btn btn-ink">
+                    Live demo
+                    <SwapArrow />
+                  </a>
+                  <a href={p.github} target="_blank" rel="noopener noreferrer" className="btn btn-line">
+                    <GithubIcon size={15} />
+                    Source
+                  </a>
+                  {studyOf(p.title) && (
+                    <TransitionLink
+                      href={`/work/${studyOf(p.title)}/`}
+                      label={p.title}
+                      className="group inline-flex items-center gap-1.5 px-2 text-[15px] font-medium text-graphite transition-colors hover:text-ink touch:min-h-11"
+                    >
+                      <span className="link-u">Read the case study</span>
+                      <SwapArrow dir="right" size={14} />
+                    </TransitionLink>
+                  )}
+                </div>
+                {p.note && <p className="mt-4 font-mono text-[11px] leading-relaxed text-steel">{p.note}</p>}
+              </Reveal>
+
+              {p.video && (
+                <div className="min-w-0 lg:col-span-7 lg:col-start-6 lg:row-start-2">
+                  <VideoFrame p={p} video={p.video} />
+                </div>
+              )}
+            </li>
           ))}
-        </div>
+        </ol>
+
+        {earlier.length > 0 && (
+          <div className="pt-16 sm:pt-20 md:pt-28">
+            <header className="flex flex-col justify-between gap-6 pb-4 md:flex-row md:items-end">
+              <div>
+                <Tag>Earlier projects</Tag>
+                <h3 className="mt-5 text-[clamp(2rem,3.6vw,3rem)] leading-[1.05] font-semibold tracking-[-0.04em]">
+                  Where it started.
+                </h3>
+              </div>
+              <Reveal>
+                <p className="max-w-sm text-graphite md:text-right">
+                  {String(earlier.length).padStart(2, "0")} builds from {earlierYears}, before the work above. Each folder holds the
+                  screens.
+                </p>
+              </Reveal>
+            </header>
+            <DrawLine />
+            <ul>
+              {earlier.map((p) => (
+                <EarlierRow key={p.title} p={p} />
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </section>
   );
-};
-
-export default Projects;
+}

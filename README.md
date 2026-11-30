@@ -1,73 +1,31 @@
-# Welcome to your Lovable project
+# Dharmik Puri Goswami — Portfolio
 
-## Project info
+Personal portfolio built with **Next.js (App Router)**, **React 19**, **Tailwind CSS v4**, **Framer Motion** and **Lenis**. Exported as a static site and hosted on GitHub Pages at https://dharmikpuri.github.io.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
-
-## How can I edit this code?
-
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+## Getting started
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+npm install
+cp .env.example .env   # add EmailJS keys for the contact form
+npm run dev            # http://localhost:3000
 ```
 
-**Edit a file directly in GitHub**
+## Scripts
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+| Command          | What it does                                             |
+| ---------------- | -------------------------------------------------------- |
+| `npm run dev`    | Start the dev server                                     |
+| `npm run build`  | Static export to `out/`                                  |
+| `npm start`      | Serve the `out/` folder locally                          |
+| `npm run lint`   | ESLint (Next.js core-web-vitals + TypeScript rules)      |
+| `npm run deploy` | Build and publish `out/` to the `gh-pages` branch        |
 
-**Use GitHub Codespaces**
+## Where things live
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+- `src/data/portfolio.ts` — **all content** (profile, experience, skills, projects). Edit this to update the site.
+- `src/app/` — root layout, metadata, global styles / design tokens (`globals.css`).
+- `src/components/sections/` — page sections (Hero, Experience, Projects, Stack, About, Contact).
+- `src/components/SystemDiagram.tsx` — animated architecture sketches for the professional work.
+- `src/components/IsoStack.tsx` — the isometric SVG stack used as the skills selector.
+- `src/components/motion/` — reusable animation primitives (reveal, split-text headline).
+- `public/images/` — optimised WebP images; `public/resume/` — the downloadable resume.

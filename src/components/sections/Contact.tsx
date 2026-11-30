@@ -1,366 +1,325 @@
-import { motion } from "framer-motion";
-import { useInView } from "framer-motion";
-import { useRef, useState } from "react";
-import {
-  Mail,
-  Phone,
-  MapPin,
-  Github,
-  Linkedin,
-  Copy,
-  Check,
-  Send,
-  Loader2,
-} from "lucide-react";
+"use client";
+
+import { useState } from "react";
+import { Check, Copy, FileText, Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
+import { profile, services } from "@/data/portfolio";
+import { cn, scrollToId } from "@/lib/utils";
+import { GithubIcon, LinkedinIcon, WhatsappIcon } from "@/components/Icons";
+import DrawLine from "@/components/motion/DrawLine";
+import Reveal from "@/components/motion/Reveal";
+import Tag from "@/components/motion/Tag";
+import SplitWords from "@/components/motion/SplitWords";
+import SwapArrow from "@/components/motion/SwapArrow";
 
-const contactInfo = [
-  {
-    icon: <Mail size={20} />,
-    label: "Email",
-    value: "dharmikpuri2004@gmail.com",
-    href: "mailto:dharmikpuri2004@gmail.com",
-    copyable: true,
-  },
-  {
-    icon: <Phone size={20} />,
-    label: "Phone",
-    value: "+91 9352169357",
-    href: "tel:+919352169357",
-    copyable: true,
-  },
-  {
-    icon: <MapPin size={20} />,
-    label: "Location",
-    value: "Udaipur, India",
-    href: null,
-    copyable: false,
-  },
+const emptyForm = { name: "", email: "", phone: "", message: "" };
+
+/** Large link rows under the contact details; each turns ember on hover. */
+const elsewhere = [
+  { label: "Résumé", meta: "PDF", href: profile.resume, icon: FileText, dir: "down" as const },
+  { label: "LinkedIn", meta: "Profile", href: profile.linkedin, icon: LinkedinIcon, dir: "up-right" as const },
+  { label: "GitHub", meta: "@dharmikpuri", href: profile.github, icon: GithubIcon, dir: "up-right" as const },
+  { label: "WhatsApp", meta: "Chat", href: profile.whatsapp, icon: WhatsappIcon, dir: "up-right" as const },
 ];
 
-const socialLinks = [
-  {
-    icon: <Github size={20} />,
-    label: "GitHub",
-    href: "https://github.com/dharmikpuri",
-  },
-  {
-    icon: <Linkedin size={20} />,
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/in/dharmik-puri-goswami-b27272262/",
-  },
-];
+function Field({
+  label,
+  required,
+  textarea,
+  ...props
+}: { label: string; required?: boolean; textarea?: boolean } & React.InputHTMLAttributes<HTMLInputElement> &
+  React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const cls =
+    "mt-2 w-full resize-none border-b border-white/20 bg-transparent pb-3 text-base text-porcelain outline-none transition-colors duration-300 placeholder:text-night-muted/60 focus:border-ember touch:min-h-11";
+  return (
+    <label className="block">
+      <span className="font-mono text-[11px] tracking-[0.12em] text-night-muted uppercase">
+        {label}
+        {required && <span className="text-ember"> *</span>}
+      </span>
+      {textarea ? (
+        <textarea rows={4} required={required} className={cls} {...props} />
+      ) : (
+        <input required={required} className={cls} {...props} />
+      )}
+    </label>
+  );
+}
 
-const Contact = () => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-  const [copiedValue, setCopiedValue] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    message: "",
-  });
+const intents = ["Full-time role", "Freelance project", "Just saying hi"] as const;
+type Intent = (typeof intents)[number];
 
-  const handleCopy = async (value: string) => {
+export default function Contact() {
+  const [form, setForm] = useState(emptyForm);
+  const [intent, setIntent] = useState<Intent>("Full-time role");
+  const [sending, setSending] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const startProject = () => {
+    setIntent("Freelance project");
+    scrollToId("contact-form");
+    // Focus the first field once the smooth scroll has settled.
+    setTimeout(() => document.getElementById("contact-name")?.focus({ preventScroll: true }), 1200);
+  };
+
+  const onChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+
+  const copyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(value);
-      setCopiedValue(value);
-      toast.success("Copied to clipboard!");
-      setTimeout(() => setCopiedValue(null), 2000);
-    } catch (err) {
-      toast.error("Failed to copy");
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      toast.success("Email copied to clipboard");
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Couldn't copy — please select the address instead");
     }
   };
-  // console.log(import.meta.env);
 
-  const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-  ) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (!formData.name || !formData.email || !formData.message) {
+    if (!form.name || !form.email || !form.message) {
       toast.error("Please fill in all required fields");
       return;
     }
+    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
+    const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
+    const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
+    if (!publicKey || !serviceId || !templateId) {
+      toast.error("Service temporarily unavailable. Please contact me directly via email.");
+      return;
+    }
 
-    setIsSubmitting(true);
-
+    setSending(true);
     try {
-      // EmailJS integration - requires user to set up their EmailJS account
-      const emailjsPublicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
-      const emailjsServiceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-      const emailjsTemplateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-
-      if (!emailjsPublicKey || !emailjsServiceId || !emailjsTemplateId) {
-        toast.error(
-          "Service temporarily unavailable. Please contact me directly via email.",
-        );
-
-        setFormData({
-          name: "",
-          email: "",
-          phone: "",
-          message: "",
-        });
-
-        setIsSubmitting(false);
-        return;
-      }
-
-      // Dynamic import of EmailJS
       const emailjs = await import("@emailjs/browser");
-
       await emailjs.send(
-        emailjsServiceId,
-        emailjsTemplateId,
+        serviceId,
+        templateId,
         {
-          from_name: formData.name,
-          from_email: formData.email,
-          phone: formData.phone,
-          message: formData.message,
-          to_name: "Dharmik",
+          from_name: form.name,
+          from_email: form.email,
+          phone: form.phone,
+          // The enquiry type leads the message so it shows up even with the existing EmailJS template.
+          message: `[${intent}] ${form.message}`,
+          enquiry_type: intent,
+          to_name: profile.firstName,
         },
-        emailjsPublicKey,
+        publicKey,
       );
-
-      toast.success("Message sent successfully! I'll get back to you soon.");
-      setFormData({ name: "", email: "", phone: "", message: "" });
+      toast.success("Message sent — I'll get back to you soon.");
+      setForm(emptyForm);
     } catch (error) {
       console.error("Email send error:", error);
-      toast.error(
-        "Failed to send message. Please try again or use direct email.",
-      );
+      toast.error("Failed to send message. Please try again or use direct email.");
     } finally {
-      setIsSubmitting(false);
+      setSending(false);
     }
   };
 
   return (
-    <section
-      id="contact"
-      className="py-16 md:py-20 relative overflow-hidden bg-secondary/30"
-    >
-      <div className="section-container relative z-10" ref={ref}>
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-10"
-        >
-          <span className="text-primary font-medium text-sm mb-2 block">
-            Get In Touch
-          </span>
-          <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold">
-            Let's <span className="gradient-text">Connect</span>
-          </h2>
-        </motion.div>
+    <section id="contact" data-theme="dark" className="bg-night pt-12 pb-12 text-porcelain sm:pt-20 md:pt-32 md:pb-16">
+      <div className="shell">
+        <Tag className="text-night-muted!">Contact</Tag>
+        <h2 className="h-display mt-6 max-w-5xl text-[clamp(3rem,8vw,7.5rem)]">
+          <SplitWords text="Let's build something great." accent={["great."]} />
+        </h2>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
-          {/* Contact Form */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            <div className="glass-card p-6 h-full">
-              <h3 className="text-lg font-semibold mb-6">Send Me a Message</h3>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      htmlFor="name"
-                      className="block text-sm font-medium text-muted-foreground mb-1.5"
-                    >
-                      Name <span className="text-destructive">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleInputChange}
-                      placeholder="Your name"
-                      className="w-full px-4 py-2.5 rounded-lg bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-sm"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="email"
-                      className="block text-sm font-medium text-muted-foreground mb-1.5"
-                    >
-                      Email <span className="text-destructive">*</span>
-                    </label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      placeholder="your@email.com"
-                      className="w-full px-4 py-2.5 rounded-lg bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-sm"
-                      required
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label
-                    htmlFor="phone"
-                    className="block text-sm font-medium text-muted-foreground mb-1.5"
-                  >
-                    Phone Number
-                  </label>
-                  <input
-                    type="tel"
-                    id="phone"
-                    name="phone"
-                    value={formData.phone}
-                    onChange={handleInputChange}
-                    placeholder="+91 XXXXX XXXXX"
-                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="message"
-                    className="block text-sm font-medium text-muted-foreground mb-1.5"
-                  >
-                    Message <span className="text-destructive">*</span>
-                  </label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    value={formData.message}
-                    onChange={handleInputChange}
-                    placeholder="Tell me about your project or inquiry..."
-                    rows={4}
-                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-sm resize-none"
-                    required
-                  />
-                </div>
-                <motion.button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="btn-primary w-full justify-center disabled:opacity-50 disabled:cursor-not-allowed"
-                  whileHover={{ scale: isSubmitting ? 1 : 1.01 }}
-                  whileTap={{ scale: isSubmitting ? 1 : 0.99 }}
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 size={18} className="animate-spin" />
-                      Sending...
-                    </>
-                  ) : (
-                    <>
-                      <Send size={18} />
-                      Send Message
-                    </>
-                  )}
-                </motion.button>
-              </form>
+        {/* Two ways to work together */}
+        <div className="mt-10 grid gap-4 sm:mt-14 md:mt-20 lg:grid-cols-12">
+          <Reveal className="flex flex-col rounded-2xl border border-night-line bg-night-2 p-6 md:p-8 lg:col-span-4">
+            <p className="font-mono text-[11px] tracking-[0.12em] text-night-muted uppercase">01 · Full-time</p>
+            <h3 className="mt-4 text-2xl font-semibold tracking-[-0.03em]">Join your team</h3>
+            <p className="mt-3 leading-relaxed text-night-text">
+              Software engineering roles, full stack and AI, on product teams building SaaS, CRM and web platforms.
+            </p>
+            <div className="mt-8 lg:mt-auto lg:pt-8">
+              <a href={profile.resume} target="_blank" rel="noopener noreferrer" className="btn btn-line-night">
+                Résumé (PDF)
+                <SwapArrow dir="down" size={15} />
+              </a>
             </div>
-          </motion.div>
-
-          {/* Contact Info */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.3 }}
-          >
-            <div className="glass-card p-6 h-full flex flex-col">
-              <h3 className="text-lg font-semibold mb-6">
-                Contact Information
-              </h3>
-              <div className="space-y-4 flex-1">
-                {contactInfo.map((info) => (
-                  <div
-                    key={info.label}
-                    className="flex items-center justify-between group"
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-200">
-                        {info.icon}
-                      </div>
-                      <div>
-                        <p className="text-xs text-muted-foreground">
-                          {info.label}
-                        </p>
-                        {info.href ? (
-                          <a
-                            href={info.href}
-                            className="font-medium text-sm hover:text-primary transition-colors"
-                          >
-                            {info.value}
-                          </a>
-                        ) : (
-                          <p className="font-medium text-sm">{info.value}</p>
-                        )}
-                      </div>
-                    </div>
-                    {info.copyable && (
-                      <button
-                        onClick={() => handleCopy(info.value)}
-                        className="p-2 rounded-lg hover:bg-secondary transition-colors"
-                        aria-label={`Copy ${info.label}`}
-                      >
-                        {copiedValue === info.value ? (
-                          <Check size={14} className="text-primary" />
-                        ) : (
-                          <Copy size={14} className="text-muted-foreground" />
-                        )}
-                      </button>
-                    )}
-                  </div>
-                ))}
+          </Reveal>
+          <Reveal delay={0.06} className="rounded-2xl border border-ember/40 bg-night-2 p-6 md:p-8 lg:col-span-8">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p className="font-mono text-[11px] tracking-[0.12em] text-ember uppercase">02 · Freelance</p>
+                <h3 className="mt-4 text-2xl font-semibold tracking-[-0.03em]">Build something with me</h3>
               </div>
+              <button onClick={startProject} className="btn btn-ember">
+                Start a project
+                <SwapArrow />
+              </button>
+            </div>
+            <ul className="mt-8 grid gap-px overflow-hidden rounded-xl bg-night-line sm:grid-cols-2">
+              {services.map((s, i) => (
+                <li key={s.title} className="bg-night-2 p-5">
+                  <p className="flex items-baseline gap-2.5 font-medium">
+                    <span className="font-mono text-[11px] text-ember">0{i + 1}</span>
+                    {s.title}
+                  </p>
+                  <p className="mt-2 text-base leading-relaxed text-night-text md:text-sm">{s.detail}</p>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </div>
 
-              {/* Social Links */}
-              <div className="mt-8 pt-6 border-t border-border">
-                <h4 className="text-sm font-medium mb-4 text-muted-foreground">
-                  Follow Me
-                </h4>
-                <div className="flex gap-3">
-                  {socialLinks.map((social) => (
+        <DrawLine className="mt-12 bg-white/25 sm:mt-16 md:mt-20" />
+        <div className="grid gap-12 pt-10 sm:gap-16 sm:pt-12 lg:grid-cols-12 lg:gap-12">
+          <Reveal className="lg:col-span-5">
+            <p className="max-w-md text-lg leading-relaxed text-night-text">
+              <span className="text-porcelain">{profile.availability}</span> Whether it&apos;s a role, a project or just a
+              question, I&apos;d love to hear from you.
+            </p>
+
+            <div className="mt-10">
+              <p className="font-mono text-[11px] tracking-[0.12em] text-night-muted uppercase">Email</p>
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                {/* Clicking the address copies it; the mail app is one pill over. */}
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  data-cursor="Copy"
+                  aria-label={`Copy email address ${profile.email}`}
+                  className="link-u text-left text-[clamp(1.25rem,2.2vw,1.75rem)] font-medium tracking-[-0.02em] touch:-my-2 touch:py-2"
+                >
+                  {profile.email}
+                </button>
+                <button
+                  onClick={copyEmail}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 font-mono text-[11px] text-night-text transition-colors hover:border-ember hover:text-porcelain touch:min-h-11 touch:px-4"
+                  aria-label="Copy email address"
+                >
+                  {copied ? <Check size={13} className="text-ember" /> : <Copy size={13} />}
+                  {copied ? "Copied" : "Copy"}
+                </button>
+                <a
+                  href={`mailto:${profile.email}`}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 font-mono text-[11px] text-night-text transition-colors hover:border-ember hover:text-porcelain touch:min-h-11 touch:px-4"
+                >
+                  <Mail size={13} />
+                  Mail app
+                </a>
+              </div>
+            </div>
+
+            <dl className="mt-8 grid grid-cols-2 gap-6 text-base md:text-sm">
+              <div>
+                <dt className="font-mono text-[11px] tracking-[0.12em] text-night-muted uppercase">Phone</dt>
+                <dd className="mt-2">
+                  <a href={profile.phoneHref} className="link-u touch:-mt-2 touch:-mb-5 touch:inline-block touch:pt-2 touch:pb-5">
+                    {profile.phone}
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[11px] tracking-[0.12em] text-night-muted uppercase">Based in</dt>
+                <dd className="mt-2">
+                  {profile.location} · {profile.timezone}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="mt-10">
+              <p className="font-mono text-[11px] tracking-[0.12em] text-night-muted uppercase">Elsewhere</p>
+              <ul className="mt-3 border-t border-night-line">
+                {elsewhere.map(({ label, meta, href, icon: Icon, dir }) => (
+                  <li key={label}>
                     <a
-                      key={social.label}
-                      href={social.href}
+                      href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="social-icon"
-                      aria-label={social.label}
+                      className="group flex items-center gap-4 border-b border-night-line py-4 text-porcelain transition-colors duration-300 hover:text-ember md:py-5"
                     >
-                      {social.icon}
+                      <span className="text-night-muted transition-colors duration-300 group-hover:text-ember">
+                        <Icon size={18} />
+                      </span>
+                      <span className="text-[clamp(1.25rem,2.2vw,1.75rem)] font-medium tracking-[-0.02em] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1.5">
+                        {label}
+                      </span>
+                      <span className="ml-auto font-mono text-[11px] text-night-muted">{meta}</span>
+                      <SwapArrow dir={dir} size={18} />
                     </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.08} className="lg:col-span-6 lg:col-start-7">
+            <form
+              id="contact-form"
+              onSubmit={onSubmit}
+              className="scroll-mt-28 space-y-8 rounded-2xl border border-night-line bg-night-2 p-6 md:p-9"
+            >
+              <fieldset>
+                <legend className="font-mono text-[11px] tracking-[0.12em] text-night-muted uppercase">I&apos;m reaching out about</legend>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {intents.map((option) => (
+                    <label
+                      key={option}
+                      className={cn(
+                        "cursor-pointer rounded-full border px-3.5 py-1.5 text-sm transition-colors duration-300 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ember touch:inline-flex touch:min-h-11 touch:items-center",
+                        intent === option
+                          ? "border-ember bg-ember text-ink"
+                          : "border-white/15 text-night-text hover:border-white/40 hover:text-porcelain",
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        name="intent"
+                        value={option}
+                        checked={intent === option}
+                        onChange={() => setIntent(option)}
+                        className="sr-only"
+                      />
+                      {option}
+                    </label>
                   ))}
                 </div>
+              </fieldset>
+              <div className="grid gap-8 sm:grid-cols-2">
+                <Field id="contact-name" label="Name" name="name" required value={form.name} onChange={onChange} autoComplete="name" />
+                <Field label="Email" name="email" type="email" required value={form.email} onChange={onChange} autoComplete="email" />
               </div>
-
-              {/* Ready to work card */}
-              <div className="mt-6 p-4 rounded-xl bg-primary/5 border border-primary/20">
-                <p className="text-sm text-muted-foreground">
-                  💼{" "}
-                  <span className="font-medium text-foreground">
-                    Currently looking for new opportunities.
-                  </span>{" "}
-                  Whether you have a project in mind or just want to chat, I'd
-                  love to hear from you.
-                </p>
-              </div>
-            </div>
-          </motion.div>
+              <Field label="Phone" name="phone" type="tel" value={form.phone} onChange={onChange} autoComplete="tel" />
+              <Field
+                label="Message"
+                name="message"
+                textarea
+                required
+                value={form.message}
+                onChange={onChange}
+                placeholder={
+                  intent === "Freelance project"
+                    ? "What are you building? Scope, timeline and budget help…"
+                    : intent === "Full-time role"
+                      ? "Tell me about the role and the team…"
+                      : "Tell me about your project or inquiry…"
+                }
+              />
+              <button
+                type="submit"
+                disabled={sending}
+                className="btn btn-ember w-full disabled:pointer-events-none disabled:opacity-60 sm:w-auto"
+              >
+                {sending ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" />
+                    Sending…
+                  </>
+                ) : (
+                  <>
+                    Send message
+                    <SwapArrow />
+                  </>
+                )}
+              </button>
+            </form>
+          </Reveal>
         </div>
       </div>
     </section>
   );
-};
-
-export default Contact;
+}
