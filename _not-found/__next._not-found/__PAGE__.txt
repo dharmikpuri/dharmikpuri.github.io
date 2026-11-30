@@ -1,0 +1,52 @@
+1:"$Sreact.fragment"
+3:"/_next/static/chunks/2604xyw9xhfba.js"
+4:"/_next/static/chunks/11mdf8a4hmk11.js"
+5:"/_next/static/chunks/2vq69rzb203vx.js"
+6:I[30824,["$3","$4","$5"],"default"]
+7:I[39756,["$3","$4","$5"],"default"]
+8:I[37457,["$3","$4","$5"],"default"]
+9:I[22016,["$3","$4","$5"],""]
+12:"ViewportBoundary"
+13:I[97367,["$3","$4","$5"],"$12"]
+14:"MetadataBoundary"
+15:I[97367,["$3","$4","$5"],"$14"]
+16:"$Sreact.suspense"
+:HL["/_next/static/chunks/02om8-z7k8x2a.css","style"]
+2:T54c,{"@context":"https://schema.org","@type":"ProfilePage","url":"https://dharmikpuri.github.io","mainEntity":{"@type":"Person","name":"Dharmik Puri Goswami","jobTitle":"Software Engineer","description":"Software Engineer working across the full stack and AI, with nearly 2 years of experience building and scaling SaaS platforms, CRM systems and AI-powered tools with React, Next.js, Node.js and PostgreSQL.","url":"https://dharmikpuri.github.io","image":"https://dharmikpuri.github.io/images/profile.webp","email":"mailto:dharmikpuri2004@gmail.com","address":{"@type":"PostalAddress","addressCountry":"IN"},"alumniOf":[{"@type":"EducationalOrganization","name":"Birla Institute of Technology and Science, Pilani"},{"@type":"EducationalOrganization","name":"Masai School, Bengaluru, Karnataka"}],"knowsAbout":["Next.js","React.js","TypeScript","JavaScript","HTML5","CSS3","Tailwind CSS","MUI","Node.js","Express.js","PostgreSQL","MongoDB","MySQL","RAG (Retrieval-Augmented Generation)","Embeddings & semantic search","MongoDB Atlas Vector Search","Google Gemini API","OpenAI","LangChain","Redux","Git","GitHub","Postman","VS Code","WhatsApp Business API","Stripe","Cryptomus","Google OAuth","LinkedIn OAuth","GitHub SSO","REST APIs","JWT","OAuth 2.0"],"sameAs":["https://github.com/dharmikpuri","https://www.linkedin.com/in/dharmik-puri-goswami-b27272262/"]}}b:X
+e:X
+e:C
+f:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","main",null,{"className":"shell grid min-h-svh place-items-center text-center","children":["$","div",null,{"children":[["$","p",null,{"className":"tag justify-center","children":"Error 404"}],["$","h1",null,{"className":"h-display mt-6 text-[clamp(5rem,20vw,12rem)]","children":["4",["$","span",null,{"className":"accent text-ember","children":"0"}],"4"]}],["$","p",null,{"className":"mt-4 text-lg text-graphite","children":"This page doesn't exist — but the rest of the site does."}],["$","$L9",null,{"href":"/","className":"btn btn-ink mt-10","children":"Back to home"}]]}]}],null,"$L10"]}],"p":"$@11","v":null,"s":"$b"}}]]
+c:[["children",{"s":"/_not-found","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}]}]]}],"p":"$@d","v":"$e","s":"$b"},"c":"$Qf"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/02om8-z7k8x2a.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/2604xyw9xhfba.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/11mdf8a4hmk11.js","async":true}],["$","script","script-2",{"src":"/_next/static/chunks/2vq69rzb203vx.js","async":true}]],["$","html",null,{"lang":"en","className":"u8MhCG_variable Gb1_vG_variable _2oylma_variable","suppressHydrationWarning":true,"children":["$","body",null,{"children":[["$","script",null,{"dangerouslySetInnerHTML":{"__html":"try{if(localStorage.getItem(\"intro-seen\")){document.documentElement.setAttribute(\"data-intro-seen\",\"\")}else{localStorage.setItem(\"intro-seen\",\"1\")}}catch(e){}"}}],["$","div",null,{"aria-hidden":true,"className":"intro","children":["$","p",null,{"className":"intro-line","children":[["$","span",null,{"className":"text-ember","children":">"}]," ",["$","span",null,{"className":"intro-type","children":"hello, I'm Dharmik"}]]}]}],["$","script",null,{"type":"application/ld+json","dangerouslySetInnerHTML":{"__html":"$2"}}],["$","$L6",null,{"children":["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}],"notFound":[["$","main",null,{"className":"shell grid min-h-svh place-items-center text-center","children":["$","div",null,{"children":[["$","p",null,{"className":"tag justify-center","children":"Error 404"}],["$","h1",null,{"className":"h-display mt-6 text-[clamp(5rem,20vw,12rem)]","children":["4",["$","span",null,{"className":"accent text-ember","children":"0"}],"4"]}],["$","p",null,{"className":"mt-4 text-lg text-graphite","children":"This page doesn't exist — but the rest of the site does."}],["$","$L9",null,{"href":"/","className":"btn btn-ink mt-10","children":"Back to home"}]]}]}],[]]}]}]]}]}]]}],"p":"$@a","v":null,"s":"$b"},"c":"$Qc"},"h":{"r":["$","$1","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L13",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#f5f4f0"}]]}],["$","$L15",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$16",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Dharmik Puri Goswami — Software Engineer · Full Stack & AI"}],["$","meta","1",{"name":"description","content":"Software Engineer working across the full stack and AI, with nearly 2 years of experience building and scaling SaaS platforms, CRM systems and AI-powered tools with React, Next.js, Node.js and PostgreSQL."}],"$L17","$L18","$L19","$L1a","$L1b","$L1c","$L1d","$L1e","$L1f","$L20","$L21","$L22","$L23","$L24","$L25","$L26","$L27","$L28","$L29"]}]}],null]}],"$L2a"]}],"p":"$@2b","v":null,"s":"$b"}},"a":"$@2c","u":"$@2d","b":"QGkoDJOpg3q8e4KYc0qgd"}
+2e:I[97367,["$3","$4","$5"],"OutletBoundary"]
+30:I[27201,["$3","$4","$5"],"IconMark"]
+10:["$","$L2e",null,{"children":["$","$16",null,{"name":"Next.MetadataOutlet","children":"$@2f"}]}]
+17:["$","link","2",{"rel":"author","href":"https://github.com/dharmikpuri"}]
+18:["$","meta","3",{"name":"author","content":"Dharmik Puri Goswami"}]
+19:["$","meta","4",{"name":"keywords","content":"Software Engineer,Full Stack Developer,AI,RAG,Next.js,React,Node.js,PostgreSQL,SaaS,CRM,WhatsApp API,Dharmik Puri Goswami"}]
+1a:["$","meta","5",{"property":"og:title","content":"Dharmik Puri Goswami — Software Engineer · Full Stack & AI"}]
+1b:["$","meta","6",{"property":"og:description","content":"Software Engineer working across the full stack and AI, with nearly 2 years of experience building and scaling SaaS platforms, CRM systems and AI-powered tools with React, Next.js, Node.js and PostgreSQL."}]
+1c:["$","meta","7",{"property":"og:url","content":"https://dharmikpuri.github.io/"}]
+1d:["$","meta","8",{"property":"og:image","content":"https://dharmikpuri.github.io/og-image.png"}]
+1e:["$","meta","9",{"property":"og:image:width","content":"1200"}]
+1f:["$","meta","10",{"property":"og:image:height","content":"630"}]
+20:["$","meta","11",{"property":"og:image:alt","content":"Dharmik Puri Goswami — Software Engineer · Full Stack & AI"}]
+21:["$","meta","12",{"property":"og:type","content":"website"}]
+22:["$","meta","13",{"name":"twitter:card","content":"summary_large_image"}]
+23:["$","meta","14",{"name":"twitter:title","content":"Dharmik Puri Goswami — Software Engineer · Full Stack & AI"}]
+24:["$","meta","15",{"name":"twitter:description","content":"Software Engineer working across the full stack and AI, with nearly 2 years of experience building and scaling SaaS platforms, CRM systems and AI-powered tools with React, Next.js, Node.js and PostgreSQL."}]
+25:["$","meta","16",{"name":"twitter:image","content":"https://dharmikpuri.github.io/og-image.png"}]
+26:["$","link","17",{"rel":"icon","href":"/favicon.svg","type":"image/svg+xml"}]
+27:["$","link","18",{"rel":"icon","href":"/favicon.ico","sizes":"32x32"}]
+28:["$","link","19",{"rel":"apple-touch-icon","href":"/apple-touch-icon.png"}]
+29:["$","$L30","20",{}]
+2a:["$","meta",null,{"name":"next-size-adjust","content":""}]
+b:300
+2f:null
+2d:true
+b:C
+2c:0
+d:"$undefined"
+a:"$undefined"
+2b:"$undefined"
+11:"$undefined"
