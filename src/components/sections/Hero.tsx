@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { experience, facts, profile } from "@/data/portfolio";
+import TiltPhoto from "@/components/TiltPhoto";
 import { cn, enterDelay, scrollToId } from "@/lib/utils";
 import DrawLine from "@/components/motion/DrawLine";
 import Odometer from "@/components/motion/Odometer";
@@ -57,7 +57,7 @@ const factCell = [
 
 export default function Hero() {
   return (
-    <section id="home" className="relative overflow-hidden pt-24 pb-12 md:pt-36 md:pb-20">
+    <section id="home" className="relative overflow-hidden pt-24 pb-12 md:pt-22 md:pb-20">
       {/* Column guides — the faint grid the page is built on */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="shell grid h-full grid-cols-4">
@@ -72,8 +72,8 @@ export default function Hero() {
           delay={0.05}
           className="flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[11px] tracking-[0.08em] text-steel uppercase"
         >
-          <span className="text-ink">{profile.name}</span>
-          <span>{profile.role}</span>
+          {/* Name and role already sit in the navbar; the role shows here only where the navbar hides it. */}
+          <span className="lg:hidden">{profile.role}</span>
           <span className="hidden sm:inline">
             {profile.location} · {profile.timezone}
           </span>
@@ -84,7 +84,7 @@ export default function Hero() {
         </Fade>
 
         {/* Phones: photo centred above the headline. md up: text and photo side by side. */}
-        <div className="mt-8 grid gap-8 md:mt-14 md:grid-cols-12 md:gap-10">
+        <div className="mt-8 grid gap-8 md:mt-[5px] md:grid-cols-12 md:gap-10">
           <div className="md:col-span-8">
             <h1 className="h-display text-[clamp(2.75rem,6.4vw,6.2rem)]">
               <SplitWords immediate delay={0.1} text={profile.headline} accent={["scalable"]} />
@@ -104,7 +104,7 @@ export default function Hero() {
                 <SwapArrow dir="right" />
               </button>
               <a href={profile.resume} target="_blank" rel="noopener noreferrer" className="btn btn-line">
-                Résumé (PDF)
+                Resume (PDF)
                 <SwapArrow dir="down" size={15} />
               </a>
               <button
@@ -120,20 +120,8 @@ export default function Hero() {
           {/* The badge sits outside the figure: the figure's clip-path reveal would cut it off. */}
           <div className="relative z-10 order-first mx-auto w-[180px] sm:w-[200px] md:order-none md:col-span-4 md:mx-0 md:w-full md:justify-self-end md:pt-2">
           <figure className="frame enter-clip" style={enterDelay(0.3)}>
-            <div className="relative aspect-[4/5] overflow-hidden bg-mist">
-              <Image
-                src={profile.photo}
-                alt={`Portrait of ${profile.name}`}
-                fill
-                // In the first screen at every width, so it loads straight away.
-                loading="eager"
-                fetchPriority="high"
-                sizes="(min-width: 1024px) 380px, (min-width: 768px) 240px, 200px"
-                // A slight zoom keeps the face well framed and trims the photo's bottom edge.
-                className="origin-top scale-[1.07] object-cover object-top"
-              />
-            </div>
-            <figcaption className="mt-3 flex justify-between font-mono text-[11px] text-steel">
+            <TiltPhoto src={profile.photo} alt={`Portrait of ${profile.name}`} />
+            <figcaption className="mt-5 flex justify-between font-mono text-[11px] text-steel">
               <span>{profile.location}</span>
               <span>{profile.timezone}</span>
             </figcaption>

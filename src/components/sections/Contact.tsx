@@ -16,7 +16,7 @@ const emptyForm = { name: "", email: "", phone: "", message: "" };
 
 /** Large link rows under the contact details; each turns ember on hover. */
 const elsewhere = [
-  { label: "Résumé", meta: "PDF", href: profile.resume, icon: FileText, dir: "down" as const },
+  { label: "Resume", meta: "PDF", href: profile.resume, icon: FileText, dir: "down" as const },
   { label: "LinkedIn", meta: "Profile", href: profile.linkedin, icon: LinkedinIcon, dir: "up-right" as const },
   { label: "GitHub", meta: "@dharmikpuri", href: profile.github, icon: GithubIcon, dir: "up-right" as const },
   { label: "WhatsApp", meta: "Chat", href: profile.whatsapp, icon: WhatsappIcon, dir: "up-right" as const },
@@ -135,7 +135,7 @@ export default function Contact() {
             </p>
             <div className="mt-8 lg:mt-auto lg:pt-8">
               <a href={profile.resume} target="_blank" rel="noopener noreferrer" className="btn btn-line-night">
-                Résumé (PDF)
+                Resume (PDF)
                 <SwapArrow dir="down" size={15} />
               </a>
             </div>

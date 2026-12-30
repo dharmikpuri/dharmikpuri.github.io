@@ -101,7 +101,7 @@ export default function Footer() {
                     rel="noopener noreferrer"
                     className="link-u text-night-text hover:text-porcelain touch:inline-block touch:min-w-11 touch:py-2.5 touch:text-left"
                   >
-                    Résumé (PDF) ↗
+                    Resume (PDF) ↗
                   </a>
                 </li>
               </ul>

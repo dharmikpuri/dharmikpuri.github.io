@@ -169,7 +169,7 @@ export default function Navbar() {
               rel="noopener noreferrer"
               className={cn("btn hidden py-2.5! sm:inline-flex touch:py-3!", dark ? "btn-ember" : "btn-ink")}
             >
-              Résumé
+              Resume
               <SwapArrow dir="down" size={15} />
             </a>
             <button

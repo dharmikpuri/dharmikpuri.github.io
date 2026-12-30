@@ -41,7 +41,8 @@ function ProfileCard() {
     <div className="rounded-2xl border border-hairline bg-paper/80 p-5 shadow-[0_30px_60px_-45px_rgb(17_17_17/0.45)] backdrop-blur-md md:p-6">
       <div className="flex items-center gap-4">
         <span className="relative size-16 shrink-0 overflow-hidden rounded-full ring-1 ring-hairline">
-          <Image src={profile.photo} alt="" fill sizes="64px" className="object-cover" />
+          {/* Zoomed to the face: the portrait also shows the shoulders and folded arms. */}
+          <Image src={profile.photo} alt="" fill sizes="64px" className="origin-[50%_17%] scale-[1.42] object-cover object-top" />
         </span>
         <span className="min-w-0">
           <span className="block text-lg leading-tight font-semibold tracking-[-0.02em]">{profile.name}</span>
@@ -73,7 +74,7 @@ function ProfileCard() {
         </button>
         <a href={profile.resume} download className="btn btn-line px-4! py-2! text-sm touch:min-h-11">
           <ArrowDownToLine size={14} />
-          Résumé
+          Resume
         </a>
       </div>
     </div>
