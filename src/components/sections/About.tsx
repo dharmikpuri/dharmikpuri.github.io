@@ -97,7 +97,7 @@ const steps = [
   {
     year: freelance.start.slice(-4),
     title: freelance.role,
-    focus: "4+ client websites, plus CollabDoc, AskMyPDF and Trellis",
+    focus: "5+ clients, plus CollabDoc, AskMyPDF and Trellis",
     place: `${freelance.company} · ${freelance.location}`,
     period: `${freelance.start} · now`,
   },

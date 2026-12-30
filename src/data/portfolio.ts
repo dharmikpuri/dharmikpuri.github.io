@@ -18,11 +18,11 @@ export const profile = {
   photo: "/images/profile.webp",
   headline: "I build scalable SaaS platforms and modern web applications.",
   summary:
-    "Software Engineer working across the full stack and AI, with 2+ years of experience building SaaS platforms, CRM systems and RAG-based AI features with the MERN stack and Next.js. Delivered 3 production platforms at Sogofy, including a WhatsApp campaign system for 100+ businesses, and 4+ client websites as a freelancer.",
+    "Software Engineer working across the full stack and AI, with 2+ years of experience building SaaS platforms, CRM systems and RAG-based AI features with the MERN stack and Next.js. Delivered 3 production platforms at Sogofy, including a WhatsApp campaign system for 100+ businesses, and worked with 5+ clients as a freelancer.",
   availability: "Open to full-time roles.",
   availabilityShort: "Full-time roles",
   github: "https://github.com/dharmikpuri",
-  linkedin: "https://www.linkedin.com/in/dharmik-puri-goswami-b27272262/",
+  linkedin: "https://www.linkedin.com/in/dharmikpurigoswami/",
 };
 
 // Ordered for recruiters: proof of professional work first.
@@ -37,8 +37,8 @@ export const navItems = [
 export type DiagramNode = { id: string; label: string; sub?: string; col: 0 | 1 | 2; row: 0 | 1; accent?: boolean };
 export type Diagram = { nodes: DiagramNode[]; edges: [string, string][] };
 
-// Since leaving Sogofy: self-employed client work, shown as freelance. The four sites are the ones the user
-// chose to show (stacks checked on the live sites); other client work is under NDA.
+// Since leaving Sogofy: self-employed client work, shown as freelance. Client names and sites are not
+// shown (the user's choice, 29 Dec 2026); the wording matches the résumé.
 export const freelance = {
   role: "Freelance Software Engineer",
   company: "Self-employed",
@@ -46,12 +46,10 @@ export const freelance = {
   start: "Mar 2026",
   location: "Remote · India",
   points: [
-    "Delivered 4+ production websites for small businesses in FMCG distribution, retail, real estate and IT hardware, owning the full cycle directly with each client: requirements, estimates, development, deployment and support.",
-    "Built them with Next.js, React and Astro; deployed on Vercel, GitHub Pages and shared hosting.",
+    "Worked with 5+ clients on websites, micro SaaS products and internal tools, owning the full cycle directly with each client: requirements, estimates, development, deployment and support.",
+    "Built them end-to-end with the MERN stack, Next.js and Astro, from responsive frontends to backend APIs, databases and AI integrations, for small businesses in FMCG distribution, retail, real estate and IT hardware.",
     "Built CollabDoc, AskMyPDF and Trellis alongside, all live with code on GitHub.",
   ],
-  /** Client sites the user chose to show; other client work is under NDA. */
-  sites: ["infinitybaytrading.com", "palmvision.in", "jainceramicmart.in", "dhanlaxmiproperty.com"],
 };
 
 export const experience = {

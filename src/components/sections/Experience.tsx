@@ -2,7 +2,6 @@
 
 import { useRef } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
 import { experience, freelance } from "@/data/portfolio";
 import DrawLine from "@/components/motion/DrawLine";
 import Reveal from "@/components/motion/Reveal";
@@ -64,23 +63,6 @@ export default function Experience() {
                   </span>
                 </li>
               ))}
-            </ul>
-            <p className="mt-6 font-mono text-[11px] tracking-[0.1em] text-night-muted uppercase">Client sites</p>
-            <ul className="mt-3 flex flex-wrap items-center gap-2">
-              {freelance.sites.map((site) => (
-                <li key={site}>
-                  <a
-                    href={`https://${site}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="chip-night inline-flex items-center gap-1.5 transition-colors hover:border-ember hover:text-porcelain touch:min-h-11"
-                  >
-                    {site}
-                    <ArrowUpRight size={12} aria-hidden />
-                  </a>
-                </li>
-              ))}
-              <li className="font-mono text-[11px] text-night-muted">+ more under NDA</li>
             </ul>
           </div>
         </Reveal>
